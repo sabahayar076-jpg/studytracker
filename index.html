@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Study Productivity Tracker</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4c6fff">
+
+  <style>
+    :root{
+      --bg:#f6f8ff;
+      --card:#ffffff;
+      --text:#1e2a44;
+      --muted:#6d7a99;
+      --primary:#4c6fff;
+      --primary2:#6f4cff;
+      --good:#2ecc71;
+      --border:#e6ebff;
+      --shadow: 0 10px 25px rgba(30, 42, 68, 0.08);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: linear-gradient(120deg, #f6f8ff, #eef2ff);
+      color:var(--text);
+      padding:20px;
+    }
+
+    .app{max-width: 980px;margin:auto;}
+
+    header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:15px;
+      padding:20px;
+      border-radius: var(--radius);
+      background: linear-gradient(120deg, #ffffff, #f2f5ff);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .title{display:flex;gap:14px;align-items:center;}
+    .logo{
+      width:54px;height:54px;border-radius:16px;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      display:flex;align-items:center;justify-content:center;
+      color:white;font-size:26px;
+      box-shadow: 0 12px 20px rgba(76, 111, 255, 0.25);
+    }
+
+    h1{font-size:20px;margin:0;line-height:1.2;}
+    .subtitle{margin:4px 0 0 0;font-size:13px;color:var(--muted);}
+
+    .date-box{text-align:right;}
+    .date-box .today{font-weight:700;font-size:14px;}
+    .date-box .small{font-size:12px;color:var(--muted);margin-top:4px;}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap:18px;
+    }
+
+    @media(max-width:850px){
+      .grid{grid-template-columns:1fr;}
+      .date-box{text-align:left;}
+      header{flex-direction:column; align-items:flex-start;}
+    }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+
+    .card h2{
+      margin:0 0 12px 0;
+      font-size:16px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .form{
+      display:grid;
+      grid-template-columns: 1fr 140px 130px;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    @media(max-width:700px){
+      .form{grid-template-columns:1fr;}
+    }
+
+    input{
+      padding:12px 12px;
+      border-radius: 14px;
+      border:1px solid var(--border);
+      font-size:14px;
+      outline:none;
+      background:#fbfcff;
+      color:var(--text);
+    }
+
+    input:focus{
+      border-color: rgba(76,111,255,0.6);
+      box-shadow: 0 0 0 4px rgba(76,111,255,0.12);
+    }
+
+    button{
+      border:none;
+      border-radius: 14px;
+      padding:12px 14px;
+      font-weight:700;
+      cursor:pointer;
+      transition: 0.15s;
+      font-size:14px;
+    }
+
+    .btn-add{
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      color:white;
+    }
+
+    .btn-add:hover{transform: translateY(-1px);opacity:0.95;}
+
+    .btn-reset{
+      background:#f1f4ff;
+      color:var(--text);
+      border:1px solid var(--border);
+      margin-top:10px;
+      width:100%;
+    }
+
+    .btn-reset:hover{background:#e8edff;}
+
+    .tasks{
+      margin-top:14px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      max-height: 360px;
+      overflow:auto;
+      padding-right:4px;
+    }
+
+    .task{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:center;
+      padding:12px;
+      border:1px solid var(--border);
+      border-radius: 16px;
+      background:#fbfcff;
+    }
+
+    .task-left{display:flex;gap:12px;align-items:flex-start;flex:1;}
+
+    .check{
+      width:22px;height:22px;border-radius: 8px;
+      border:2px solid rgba(76,111,255,0.5);
+      cursor:pointer;display:flex;align-items:center;justify-content:center;
+      font-weight:900;color:white;background:transparent;
+      flex-shrink:0;margin-top:2px;
+    }
+
+    .check.done{
+      background: linear-gradient(135deg, var(--good), #1abc9c);
+      border-color: transparent;
+    }
+
+    .task-name{font-weight:700;font-size:14px;margin:0;}
+    .task-meta{margin:4px 0 0 0;font-size:12px;color:var(--muted);}
+
+    .task-right{display:flex;gap:8px;align-items:center;}
+
+    .tag{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius: 999px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--muted);
+      font-weight:700;
+    }
+
+    .delete{
+      background:#ffecec;
+      color:#c0392b;
+      font-weight:900;
+      padding:8px 10px;
+      border-radius: 12px;
+    }
+
+    .delete:hover{background:#ffdcdc;}
+
+    .progress{
+      margin-top:10px;
+      background:#edf1ff;
+      border-radius: 999px;
+      height:14px;
+      overflow:hidden;
+      border:1px solid var(--border);
+    }
+
+    .bar{
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg, var(--primary), var(--primary2));
+      border-radius: 999px;
+      transition: 0.25s;
+    }
+
+    .score-box{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      margin-top:12px;
+      flex-wrap:wrap;
+    }
+
+    .mini{
+      flex:1;
+      min-width: 160px;
+      background:#fbfcff;
+      border:1px solid var(--border);
+      border-radius: 16px;
+      padding:12px;
+    }
+
+    .mini .label{font-size:12px;color:var(--muted);font-weight:700;}
+    .mini .value{font-size:20px;font-weight:900;margin-top:6px;}
+
+    .rank{
+      font-size:22px;
+      font-weight:1000;
+      padding:6px 12px;
+      border-radius: 14px;
+      display:inline-block;
+      margin-top:6px;
+    }
+
+    .rank.S{ background:#e7fff0; color:#0c8b43; border:1px solid #baf2d1;}
+    .rank.A{ background:#eaf3ff; color:#1b56d1; border:1px solid #cfe0ff;}
+    .rank.B{ background:#fff8dd; color:#a07400; border:1px solid #ffe8a1;}
+    .rank.C{ background:#fff0e6; color:#c04b00; border:1px solid #ffd0b2;}
+    .rank.D{ background:#ffecec; color:#b10000; border:1px solid #ffc3c3;}
+
+    .history{
+      margin-top:10px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      max-height: 430px;
+      overflow:auto;
+      padding-right:4px;
+    }
+
+    .day{
+      border:1px solid var(--border);
+      border-radius: 16px;
+      padding:12px;
+      background:#fbfcff;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+    }
+
+    .day-left{display:flex;flex-direction:column;gap:4px;}
+    .day-date{font-weight:900;font-size:13px;}
+    .day-small{font-size:12px;color:var(--muted);}
+    .day-score{font-weight:900;font-size:14px;}
+
+    .notif-box{
+      margin-top:12px;
+      padding:12px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background:#fbfcff;
+    }
+
+    .notif-row{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+
+    .btn-notif{
+      background: linear-gradient(135deg, #ffb74c, #ff6f4c);
+      color:white;
+    }
+
+    .btn-notif:hover{opacity:0.95;}
+
+    footer{
+      margin-top:18px;
+      text-align:center;
+      font-size:12px;
+      color:var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <header>
+      <div class="title">
+        <div class="logo">📚</div>
+        <div>
+          <h1>Study Productivity Tracker</h1>
+          <p class="subtitle">Planning de révision + Score + Ranking</p>
+        </div>
+      </div>
+
+      <div class="date-box">
+        <div class="today" id="todayText">Aujourd’hui</div>
+        <div class="small">Ton avenir dépend de ta discipline 🔥</div>
+      </div>
+    </header>
+
+    <div class="grid">
+
+      <!-- LEFT -->
+      <div class="card">
+        <h2>🗓️ Tâches du jour</h2>
+
+        <div class="form">
+          <input id="taskName" type="text" placeholder="Ex: Réviser chapitre 2..." />
+          <input id="taskDuration" type="number" min="1" placeholder="Durée (min)" />
+          <button class="btn-add" onclick="addTask()">+ Ajouter</button>
+        </div>
+
+        <div class="tasks" id="taskList"></div>
+
+        <div class="progress">
+          <div class="bar" id="progressBar"></div>
+        </div>
+
+        <div class="score-box">
+          <div class="mini">
+            <div class="label">⏳ Temps prévu</div>
+            <div class="value" id="plannedTime">0 min</div>
+          </div>
+
+          <div class="mini">
+            <div class="label">✅ Temps réalisé</div>
+            <div class="value" id="doneTime">0 min</div>
+          </div>
+
+          <div class="mini">
+            <div class="label">🏆 Score</div>
+            <div class="value" id="scorePercent">0%</div>
+          </div>
+
+          <div class="mini">
+            <div class="label">🎖️ Ranking</div>
+            <div class="rank D" id="rankBox">D</div>
+          </div>
+        </div>
+
+        <!-- Notifications -->
+        <div class="notif-box">
+          <div style="font-weight:900;">🔔 Rappel quotidien</div>
+          <div style="color:var(--muted);font-size:13px;margin-top:4px;">
+            Choisis une heure, l’app te rappellera de réviser.
+          </div>
+
+          <div class="notif-row">
+            <input id="notifTime" type="time" />
+            <button class="btn-notif" onclick="enableNotifications()">Activer</button>
+            <button class="btn-reset" style="width:auto;" onclick="disableNotifications()">Désactiver</button>
+          </div>
+
+          <div style="margin-top:8px;font-size:12px;color:var(--muted);" id="notifStatus">
+            Notifications désactivées.
+          </div>
+        </div>
+
+        <button class="btn-reset" onclick="resetToday()">🧹 Réinitialiser la journée</button>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="card">
+        <h2>📈 Historique</h2>
+        <p style="margin:0;color:var(--muted);font-size:13px;">
+          Les scores sont sauvegardés automatiquement.
+        </p>
+
+        <div class="history" id="historyList"></div>
+
+        <button class="btn-reset" onclick="clearHistory()">🗑️ Supprimer tout l'historique</button>
+      </div>
+
+    </div>
+
+    <footer>
+      ✨ Application installable sur Android (PWA) - Offline - Icône - Notifications
+    </footer>
+  </div>
+
+<script>
+  // Service worker register
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js");
+  }
+
+  function formatDate(dateObj){
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    return dateObj.toLocaleDateString('fr-FR', options);
+  }
+
+  function getDayKey(dateObj){
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth()+1).padStart(2,"0");
+    const d = String(dateObj.getDate()).padStart(2,"0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function getRanking(score){
+    if(score >= 90) return {rank:"S", className:"S"};
+    if(score >= 80) return {rank:"A", className:"A"};
+    if(score >= 70) return {rank:"B", className:"B"};
+    if(score >= 50) return {rank:"C", className:"C"};
+    return {rank:"D", className:"D"};
+  }
+
+  const today = new Date();
+  const dayKey = getDayKey(today);
+
+  function loadTasks(){
+    const data = localStorage.getItem("tasks_" + dayKey);
+    return data ? JSON.parse(data) : [];
+  }
+
+  function saveTasks(tasks){
+    localStorage.setItem("tasks_" + dayKey, JSON.stringify(tasks));
+  }
+
+  function saveDayScore(scoreObj){
+    let history = JSON.parse(localStorage.getItem("history_scores") || "[]");
+    history = history.filter(h => h.dayKey !== dayKey);
+    history.unshift(scoreObj);
+    localStorage.setItem("history_scores", JSON.stringify(history));
+  }
+
+  function loadHistory(){
+    return JSON.parse(localStorage.getItem("history_scores") || "[]");
+  }
+
+  function render(){
+    document.getElementById("todayText").innerText = formatDate(today);
+
+    const tasks = loadTasks();
+    const taskList = document.getElementById("taskList");
+    taskList.innerHTML = "";
+
+    let planned = 0;
+    let done = 0;
+
+    tasks.forEach((task, index) => {
+      planned += task.duration;
+      if(task.done) done += task.duration;
+
+      const div = document.createElement("div");
+      div.className = "task";
+
+      const left = document.createElement("div");
+      left.className = "task-left";
+
+      const check = document.createElement("div");
+      check.className = "check" + (task.done ? " done" : "");
+      check.innerHTML = task.done ? "✓" : "";
+      check.onclick = () => toggleTask(index);
+
+      const info = document.createElement("div");
+
+      const name = document.createElement("p");
+      name.className = "task-name";
+      name.style.textDecoration = task.done ? "line-through" : "none";
+      name.style.opacity = task.done ? "0.6" : "1";
+      name.innerText = task.name;
+
+      const meta = document.createElement("p");
+      meta.className = "task-meta";
+      meta.innerText = "⏱️ " + task.duration + " min";
+
+      info.appendChild(name);
+      info.appendChild(meta);
+
+      left.appendChild(check);
+      left.appendChild(info);
+
+      const right = document.createElement("div");
+      right.className = "task-right";
+
+      const tag = document.createElement("div");
+      tag.className = "tag";
+      tag.innerText = task.done ? "Done" : "To do";
+
+      const del = document.createElement("button");
+      del.className = "delete";
+      del.innerText = "✖";
+      del.onclick = () => deleteTask(index);
+
+      right.appendChild(tag);
+      right.appendChild(del);
+
+      div.appendChild(left);
+      div.appendChild(right);
+
+      taskList.appendChild(div);
+    });
+
+    const score = planned === 0 ? 0 : Math.round((done / planned) * 100);
+    const ranking = getRanking(score);
+
+    document.getElementById("plannedTime").innerText = planned + " min";
+    document.getElementById("doneTime").innerText = done + " min";
+    document.getElementById("scorePercent").innerText = score + "%";
+
+    const rankBox = document.getElementById("rankBox");
+    rankBox.innerText = ranking.rank;
+    rankBox.className = "rank " + ranking.className;
+
+    const progress = planned === 0 ? 0 : (done / planned) * 100;
+    document.getElementById("progressBar").style.width = progress + "%";
+
+    saveDayScore({
+      dayKey: dayKey,
+      dateText: formatDate(today),
+      planned: planned,
+      done: done,
+      score: score,
+      rank: ranking.rank
+    });
+
+    renderHistory();
+    updateNotifStatus();
+  }
+
+  function renderHistory(){
+    const historyList = document.getElementById("historyList");
+    const history = loadHistory();
+
+    historyList.innerHTML = "";
+
+    if(history.length === 0){
+      historyList.innerHTML = `<p style="color:var(--muted);font-size:13px;">Aucun historique pour l’instant.</p>`;
+      return;
+    }
+
+    history.forEach(day => {
+      const div = document.createElement("div");
+      div.className = "day";
+
+      const left = document.createElement("div");
+      left.className = "day-left";
+
+      const date = document.createElement("div");
+      date.className = "day-date";
+      date.innerText = day.dateText;
+
+      const small = document.createElement("div");
+      small.className = "day-small";
+      small.innerText = `Prévu: ${day.planned} min | Réalisé: ${day.done} min`;
+
+      left.appendChild(date);
+      left.appendChild(small);
+
+      const right = document.createElement("div");
+      right.style.textAlign = "right";
+
+      const score = document.createElement("div");
+      score.className = "day-score";
+      score.innerText = `${day.score}% (${day.rank})`;
+
+      right.appendChild(score);
+
+      div.appendChild(left);
+      div.appendChild(right);
+
+      historyList.appendChild(div);
+    });
+  }
+
+  function addTask(){
+    const name = document.getElementById("taskName").value.trim();
+    const duration = parseInt(document.getElementById("taskDuration").value);
+
+    if(!name){
+      alert("Écris le nom de la tâche.");
+      return;
+    }
+    if(!duration || duration <= 0){
+      alert("Entre une durée valide (en minutes).");
+      return;
+    }
+
+    const tasks = loadTasks();
+    tasks.push({ name, duration, done:false });
+
+    saveTasks(tasks);
+
+    document.getElementById("taskName").value = "";
+    document.getElementById("taskDuration").value = "";
+
+    render();
+  }
+
+  function toggleTask(index){
+    const tasks = loadTasks();
+    tasks[index].done = !tasks[index].done;
+    saveTasks(tasks);
+    render();
+  }
+
+  function deleteTask(index){
+    const tasks = loadTasks();
+    tasks.splice(index, 1);
+    saveTasks(tasks);
+    render();
+  }
+
+  function resetToday(){
+    if(confirm("Tu veux vraiment réinitialiser toutes les tâches d’aujourd’hui ?")){
+      localStorage.removeItem("tasks_" + dayKey);
+      render();
+    }
+  }
+
+  function clearHistory(){
+    if(confirm("Supprimer tout l'historique ?")){
+      localStorage.removeItem("history_scores");
+      alert("Historique supprimé !");
+      render();
+    }
+  }
+
+  // --- Notifications ---
+  function updateNotifStatus(){
+    const time = localStorage.getItem("notif_time");
+    const enabled = localStorage.getItem("notif_enabled");
+
+    if(enabled === "true" && time){
+      document.getElementById("notifStatus").innerText =
+        "✅ Rappel activé à " + time;
+    } else {
+      document.getElementById("notifStatus").innerText =
+        "Notifications désactivées.";
+    }
+  }
+
+  async function enableNotifications(){
+    const time = document.getElementById("notifTime").value;
+    if(!time){
+      alert("Choisis une heure.");
+      return;
+    }
+
+    if (!("Notification" in window)) {
+      alert("Ton téléphone ne supporte pas les notifications.");
+      return;
+    }
+
+    const permission = await Notification.requestPermission();
+    if(permission !== "granted"){
+      alert("Permission refusée. Active les notifications dans Chrome.");
+      return;
+    }
+
+    localStorage.setItem("notif_enabled", "true");
+    localStorage.setItem("notif_time", time);
+
+    alert("Rappel activé à " + time + " 🔔");
+    updateNotifStatus();
+  }
+
+  function disableNotifications(){
+    localStorage.setItem("notif_enabled", "false");
+    alert("Notifications désactivées.");
+    updateNotifStatus();
+  }
+
+  render();
+</script>
+
+</body>
+</html>
